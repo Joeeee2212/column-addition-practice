@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用圆圈、方框和箭头练习三位数加法竖式。">
+  <meta name="theme-color" content="#f0f4fb">
+  <title>竖式加法练习</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --ink: #182b51;
+      --muted: #526483;
+      --line: #d8e2f0;
+      --blue: #244abc;
+      --blue-dark: #18399e;
+      --blue-soft: #e8efff;
+      --amber: #895009;
+      --amber-soft: #fff1c9;
+      --red: #a5342b;
+      --green: #15644f;
+      --numbers: ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, sans-serif;
+      color: var(--ink);
+      background: #f0f4fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 20% 0%, #e6edff, transparent 60%), #f0f4fb;
+    }
+
+    h1, p { margin: 0; }
+    button, input { font: inherit; }
+    [hidden] { display: none !important; }
+
+    .page {
+      width: min(calc(100% - 28px), 552px);
+      margin-inline: auto;
+      padding: clamp(20px, 7vh, 64px) 0 24px;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--blue);
+      color: #fff;
+      font: 700 1.9rem/1 var(--numbers);
+      box-shadow: 0 3px 0 #193688;
+    }
+
+    h1 {
+      flex: 1;
+      font-size: clamp(1.25rem, 5vw, 1.8rem);
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+    }
+
+    .question {
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .practice {
+      padding: clamp(12px, 4vw, 22px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 12px 32px #30487b12, 0 2px 4px #30487b0a;
+    }
+
+    .paper {
+      padding: clamp(10px, 3vw, 26px);
+      border: 1px solid #dee7f4;
+      border-radius: 16px;
+      background-color: #fafcff;
+      background-image:
+        linear-gradient(90deg, #e5ecf6 1px, transparent 1px),
+        linear-gradient(#e5ecf6 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-position: center;
+    }
+
+    .board {
+      --digit-height: clamp(50px, 13vw, 72px);
+      --carry-size: clamp(30px, 8.5vw, 42px);
+      display: grid;
+      grid-template-columns: minmax(24px, 0.52fr) repeat(4, minmax(0, 1fr));
+      grid-template-rows: 30px repeat(2, var(--digit-height)) calc(var(--carry-size) + 10px) 3px calc(var(--digit-height) + 12px);
+      column-gap: clamp(2px, 1vw, 8px);
+      max-width: 424px;
+      margin-inline: auto;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .stripe {
+      grid-row: 1 / -1;
+      z-index: -1;
+      border-radius: 12px;
+    }
+
+    .stripe.current { background: var(--blue-soft); }
+    .stripe.carry-target { background: var(--amber-soft); }
+
+    .place, .operand, .operator, .entry {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .place {
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .place.current { color: var(--blue-dark); }
+    .place.carry-target { color: var(--amber); }
+
+    .operand, .operator, .entry input {
+      font-family: var(--numbers);
+      font-variant-numeric: tabular-nums;
+      font-weight: 750;
+    }
+
+    .operand, .operator {
+      position: relative;
+      font-size: clamp(1.85rem, 8vw, 3rem);
+      line-height: 1;
+    }
+
+    .operator { grid-area: 3 / 1; }
+
+    .operand.circled::after {
+      content: "";
+      width: min(90%, calc(var(--digit-height) - 6px));
+      aspect-ratio: 1;
+      position: absolute;
+      border: 2px solid #6081db;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .rule {
+      grid-area: 5 / 1 / 6 / -1;
+      background: var(--ink);
+      border-radius: 3px;
+    }
+
+    .entry input {
+      display: block;
+      width: 85%;
+      height: 78%;
+      padding: 0;
+      border: 1px dashed #aebbce;
+      border-radius: 10px;
+      outline: none;
+      background: #ffffffad;
+      color: var(--ink);
+      text-align: center;
+      font-size: clamp(1.65rem, 7vw, 2.65rem);
+      line-height: normal;
+      opacity: 1;
+      -webkit-text-fill-color: currentColor;
+    }
+
+    .entry.carry input {
+      width: var(--carry-size);
+      max-width: 78%;
+      height: var(--carry-size);
+      border-radius: 8px;
+      color: var(--amber);
+      font-size: 1.2rem;
+    }
+
+    .entry input:disabled { cursor: default; }
+    .entry input.unused { visibility: hidden; }
+
+    .entry input.written:disabled {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .entry input:not(:disabled) {
+      border: 2px solid var(--blue);
+      background: #fff;
+      color: var(--blue-dark);
+    }
+
+    .entry.carry input:not(:disabled) {
+      border-color: var(--amber);
+      background: #fffdf7;
+      color: #744100;
+    }
+
+    .entry.carry input.circled:disabled {
+      border: 2px solid #b17a2e;
+      border-radius: 50%;
+      background: var(--amber-soft);
+    }
+
+    .entry input:focus-visible { box-shadow: 0 0 0 3px #9eb4ff; }
+    .entry.carry input:focus-visible { box-shadow: 0 0 0 3px #ffdc8a; }
+
+    .entry input[aria-invalid="true"]:disabled {
+      border: 2px solid var(--red);
+      background: #fff0ed;
+      color: var(--red);
+    }
+
+    .carry-arrow, .copy-arrow {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      color: var(--amber);
+    }
+
+    .carry-arrow {
+      grid-row: 4;
+      margin-inline: calc(25% + var(--carry-size) / 2 + 2px);
+    }
+
+    .carry-arrow::before, .carry-arrow::after,
+    .copy-arrow::before, .copy-arrow::after {
+      content: "";
+      position: absolute;
+    }
+
+    .carry-arrow::before {
+      inset: 50% 0 auto;
+      border-top: 2px solid;
+    }
+
+    .carry-arrow::after {
+      top: calc(50% + 1px);
+      left: 0;
+      width: 7px;
+      height: 7px;
+      border: solid;
+      border-width: 0 0 2px 2px;
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    .copy-arrow {
+      grid-area: 4 / 1 / 7 / 2;
+      width: 10px;
+      justify-self: end;
+      margin: calc(var(--carry-size) / 2) 2px calc(var(--digit-height) / 2 + 6px) 0;
+    }
+
+    .copy-arrow::before {
+      inset: 0 auto 0 4px;
+      border-left: 2px solid;
+    }
+
+    .copy-arrow::after {
+      bottom: 0;
+      left: 1px;
+      width: 8px;
+      height: 8px;
+      border: solid;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      min-height: 47px;
+    }
+
+    .status {
+      flex: 1 0 auto;
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    .status[data-result] { font-weight: 750; color: var(--red); }
+    .status[data-result="correct"] { color: var(--green); }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .controls button {
+      min-height: 47px;
+      padding: 8px 16px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      font-size: 1rem;
+      font-weight: 750;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .controls :focus-visible { outline: 3px solid #899fe9; outline-offset: 3px; }
+
+    .primary { color: #fff; background: var(--blue); }
+    .primary:hover:not(:disabled) { background: var(--blue-dark); }
+
+    .primary:disabled {
+      color: #526483;
+      background: #e7ecf5;
+      cursor: default;
+    }
+
+    .controls .secondary {
+      border-color: #b4c4df;
+      color: var(--blue-dark);
+      background: #fff;
+    }
+
+    .secondary:hover { background: var(--blue-soft); }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 380px) {
+      .page { width: calc(100% - 20px); }
+      .practice { border-radius: 18px; }
+      .controls button { padding-inline: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <span class="mark" aria-hidden="true">+</span>
+      <h1>竖式加法练习</h1>
+      <p class="question" id="question"></p>
+    </header>
+
+    <form class="practice" id="practice" novalidate>
+      <div class="paper">
+        <div class="board" id="board" role="group" aria-label="加法竖式">
+          <span class="operator" aria-hidden="true">+</span>
+          <div class="rule" aria-hidden="true"></div>
+          <div class="carry-arrow" id="carry-arrow" aria-hidden="true" hidden></div>
+          <div class="copy-arrow" id="copy-arrow" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+      <p class="visually-hidden" id="instruction"></p>
+      <div class="bottom">
+        <p class="status" id="status" role="status" hidden></p>
+        <div class="controls">
+          <button type="button" class="secondary" id="back" hidden>上一步</button>
+          <button type="submit" class="primary" id="advance">下一步</button>
+          <button type="button" class="secondary" id="retry" hidden>重做本题</button>
+          <button type="button" class="primary" id="next" hidden>下一题</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const places = ['个位', '十位', '百位', '千位'];
+    const board = document.querySelector('#board');
+    const question = document.querySelector('#question');
+    const carryArrow = document.querySelector('#carry-arrow');
+    const copyArrow = document.querySelector('#copy-arrow');
+    const instruction = document.querySelector('#instruction');
+    const status = document.querySelector('#status');
+    const backButton = document.querySelector('#back');
+    const advanceButton = document.querySelector('#advance');
+    const retryButton = document.querySelector('#retry');
+    const nextButton = document.querySelector('#next');
+
+    function makeCell(className, row, column) {
+      const cell = document.createElement('div');
+      cell.className = className;
+      cell.style.gridColumn = column;
+      if (row) cell.style.gridRow = row;
+      board.append(cell);
+      return cell;
+    }
+
+    function makeInput(className, row, column, label) {
+      const cell = makeCell(className, row, column);
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'numeric';
+      input.autocomplete = 'off';
+      input.enterKeyHint = 'next';
+      input.maxLength = 1;
+      input.setAttribute('aria-label', label);
+      input.setAttribute('aria-describedby', 'instruction');
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/[０-９]/g, digit =>
+          String(digit.charCodeAt(0) - '０'.charCodeAt(0))
+        ).replace(/[^0-9]/g, '').slice(0, 1);
+        updateAdvance();
+      });
+      cell.append(input);
+      return input;
+    }
+
+    const cells = places.map((place, index) => {
+      const column = 5 - index;
+      const stripe = makeCell('stripe', null, column);
+      stripe.setAttribute('aria-hidden', 'true');
+      const label = makeCell('place', 1, column);
+      label.textContent = place;
+      const top = makeCell('operand', 2, column);
+      const bottom = makeCell('operand', 3, column);
+      top.setAttribute('aria-hidden', 'true');
+      bottom.setAttribute('aria-hidden', 'true');
+      const carry = index > 0
+        ? makeInput('entry carry', 4, column, place + '进位（横线上方）')
+        : null;
+      const answer = makeInput('entry', 6, column, place + '答案（横线下方）');
+      return { stripe, label, top, bottom, carry, answer };
+    });
+
+    let round = 0;
+    let first;
+    let second;
+    let placeIndex;
+    let phase;
+    let activeInput;
+
+    function randomNumber() {
+      return 100 + Math.floor(Math.random() * 900);
+    }
+
+    function digits(number) {
+      return Array.from(String(number), Number).reverse();
+    }
+
+    function carries(a, b) {
+      const top = digits(a);
+      const bottom = digits(b);
+      const values = [0];
+      for (let index = 0; index < 3; index++) {
+        values.push(Math.floor((top[index] + bottom[index] + values[index]) / 10));
+      }
+      return values;
+    }
+
+    function startProblem(moveFocus) {
+      const previousFirst = first;
+      const previousSecond = second;
+      do {
+        first = randomNumber();
+        second = randomNumber();
+      } while (
+        (first === previousFirst && second === previousSecond) ||
+        (first === previousSecond && second === previousFirst) ||
+        (round === 0 && carries(first, second).join('') !== '0100')
+      );
+
+      round += 1;
+      question.textContent = '第 ' + round + ' 题';
+      board.setAttribute('aria-label', '加法竖式，' + first + ' 加 ' + second);
+
+      const top = digits(first);
+      const bottom = digits(second);
+      cells.forEach((cell, index) => {
+        cell.top.textContent = top[index] ?? '';
+        cell.bottom.textContent = bottom[index] ?? '';
+      });
+
+      resetEntries(moveFocus);
+    }
+
+    function resetEntries(moveFocus) {
+      placeIndex = 0;
+      phase = 'digit';
+      cells.forEach(cell => {
+        cell.answer.value = '';
+        if (cell.carry) cell.carry.value = '';
+      });
+      render(moveFocus);
+    }
+
+    function updateAdvance() {
+      advanceButton.disabled = !activeInput || (phase !== 'carry' && !activeInput.value);
+    }
+
+    function describeStep() {
+      const cell = cells[placeIndex];
+      if (phase === 'carry') {
+        return '判断' + places[placeIndex] + '是否进位。填左边一列的小方框，无进位留空。';
+      }
+      if (phase === 'thousands') {
+        return '把千位横线上方的数字写到横线下方。';
+      }
+      if (phase === 'digit') {
+        const incoming = cell.carry?.value;
+        return '算' + places[placeIndex] + '，' + cell.top.textContent + ' 加 ' +
+          cell.bottom.textContent + (incoming ? '，再加上进位 ' + incoming : '') +
+          '。把和的末位写在横线下方。';
+      }
+      return '';
+    }
+
+    function render(moveFocus = true) {
+      const finished = phase === 'complete';
+      const choosingCarry = phase === 'carry';
+      const copyingCarry = phase === 'thousands';
+      const focusColumn = copyingCarry ? 3 : placeIndex;
+      activeInput = finished ? null : choosingCarry
+        ? cells[placeIndex + 1].carry
+        : cells[focusColumn].answer;
+
+      cells.forEach((cell, index) => {
+        const source = !finished && index === focusColumn;
+        const carryTarget = choosingCarry && index === placeIndex + 1;
+        for (const item of [cell.stripe, cell.label]) {
+          item.classList.toggle('current', source);
+          item.classList.toggle('carry-target', carryTarget);
+        }
+        for (const digit of [cell.top, cell.bottom]) {
+          digit.classList.toggle('circled', source && phase === 'digit');
+        }
+        for (const input of [cell.carry, cell.answer]) {
+          if (!input) continue;
+          input.disabled = input !== activeInput;
+          input.removeAttribute('aria-invalid');
+          input.classList.toggle('written', input.disabled && input.value !== '');
+          const optional = input === cell.carry || index === 3;
+          input.classList.toggle('unused', optional && input.disabled && !input.value);
+          input.classList.toggle('circled',
+            source && !choosingCarry && input === cell.carry && input.value !== '');
+        }
+      });
+
+      carryArrow.hidden = !choosingCarry;
+      if (choosingCarry) carryArrow.style.gridColumn = (4 - placeIndex) + ' / ' + (6 - placeIndex);
+      copyArrow.hidden = !copyingCarry;
+      instruction.textContent = describeStep();
+
+      status.textContent = choosingCarry ? '无进位留空' : '';
+      status.hidden = !choosingCarry;
+      status.removeAttribute('data-result');
+      backButton.hidden = phase === 'digit' && placeIndex === 0;
+      advanceButton.hidden = finished;
+      retryButton.hidden = true;
+      nextButton.hidden = !finished;
+      updateAdvance();
+
+      if (finished) markResult();
+
+      if (moveFocus) {
+        (activeInput ?? nextButton).focus({ preventScroll: true });
+        if (activeInput?.value) activeInput.select();
+      }
+    }
+
+    function markWrong(input) {
+      input.setAttribute('aria-invalid', 'true');
+      input.classList.toggle('unused', false);
+    }
+
+    function markResult() {
+      const answer = digits(first + second);
+      const expectedCarries = carries(first, second);
+      let correctAnswer = true;
+      let correctCarries = true;
+
+      cells.forEach((cell, index) => {
+        const expectedDigit = index < answer.length ? String(answer[index]) : '';
+        if (cell.answer.value !== expectedDigit) {
+          correctAnswer = false;
+          markWrong(cell.answer);
+        }
+
+        const expectedCarry = expectedCarries[index] ? '1' : '';
+        if (cell.carry && cell.carry.value !== expectedCarry) {
+          correctCarries = false;
+          markWrong(cell.carry);
+        }
+      });
+
+      const correct = correctAnswer && correctCarries;
+      status.hidden = false;
+      status.setAttribute('data-result', correct ? 'correct' : 'retry');
+      status.textContent = correct ? '✓ 算对啦！'
+        : correctAnswer ? '得数对了，再看看进位'
+        : '再看看红框';
+      backButton.hidden = correct;
+      retryButton.hidden = correct;
+    }
+
+    document.querySelector('#practice').addEventListener('submit', event => {
+      event.preventDefault();
+      if (advanceButton.disabled) return;
+
+      if (phase === 'digit') {
+        phase = 'carry';
+      } else if (phase === 'carry') {
+        if (activeInput.value === '0') activeInput.value = '';
+
+        if (placeIndex < 2) {
+          placeIndex += 1;
+          phase = 'digit';
+        } else if (activeInput.value) {
+          phase = 'thousands';
+        } else {
+          cells[3].answer.value = '';
+          phase = 'complete';
+        }
+      } else {
+        phase = 'complete';
+      }
+
+      render();
+    });
+
+    backButton.addEventListener('click', () => {
+      if (backButton.hidden) return;
+
+      if (phase === 'complete') {
+        phase = cells[3].carry.value ? 'thousands' : 'carry';
+      } else if (phase === 'thousands') {
+        phase = 'carry';
+      } else if (phase === 'carry') {
+        phase = 'digit';
+      } else {
+        placeIndex -= 1;
+        phase = 'carry';
+      }
+
+      render();
+    });
+
+    retryButton.addEventListener('click', () => resetEntries(true));
+    nextButton.addEventListener('click', () => startProblem(true));
+    startProblem(false);
+  </script>
+</body>
+</html>
