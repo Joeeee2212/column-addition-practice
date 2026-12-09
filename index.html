@@ -27,6 +27,8 @@
 
     * { box-sizing: border-box; }
 
+    html { scroll-padding-top: 86px; }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -38,16 +40,16 @@
     [hidden] { display: none !important; }
 
     .page {
-      width: min(calc(100% - 28px), 820px);
+      width: min(calc(100% - 28px), 1080px);
       margin-inline: auto;
-      padding: clamp(20px, 7vh, 64px) 0 24px;
+      padding: clamp(14px, 3vh, 28px) 0 24px;
     }
 
     .masthead {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
 
     .mark {
@@ -77,23 +79,15 @@
       white-space: nowrap;
     }
 
-    .practice {
-      padding: clamp(12px, 4vw, 22px);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      background: #fff;
-      box-shadow: 0 12px 32px #30487b12, 0 2px 4px #30487b0a;
-    }
-
     .work-area {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
       align-items: start;
-      gap: 14px;
+      gap: 16px;
     }
 
     .calculations {
-      padding: 14px;
+      padding: clamp(14px, 2.3vw, 24px);
       border: 1px solid #dee7f4;
       border-radius: 16px;
       background: #f5f8ff;
@@ -121,14 +115,14 @@
     }
 
     .equation {
-      font: 700 clamp(1.125rem, 3vw, 1.5rem)/1 var(--numbers);
+      font: 700 clamp(1.125rem, 3.1vw, 1.75rem)/1 var(--numbers);
       color: var(--blue-dark);
     }
 
     .equation input {
       min-width: 0;
-      width: clamp(32px, 6vw, 44px);
-      height: 44px;
+      width: clamp(36px, 6vw, 56px);
+      height: clamp(48px, 7vw, 58px);
       padding: 0;
       border: 1px solid #aebbce;
       border-radius: 8px;
@@ -137,7 +131,7 @@
       text-align: center;
     }
 
-    .equation .subtotal { width: clamp(43px, 8vw, 57px); }
+    .equation .subtotal { width: clamp(46px, 8vw, 68px); }
     .equation input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
     .extra-term { color: var(--amber); }
     .extra-term input { border-color: #c49554; }
@@ -155,13 +149,13 @@
     }
 
     .board {
-      --digit-height: clamp(50px, 13vw, 72px);
-      --carry-size: clamp(32px, 8.5vw, 44px);
+      --digit-height: clamp(52px, 11.5vmin, 98px);
+      --carry-size: clamp(34px, 7vmin, 54px);
       display: grid;
       grid-template-columns: minmax(24px, 0.52fr) repeat(4, minmax(0, 1fr));
       grid-template-rows: 30px repeat(2, var(--digit-height)) calc(var(--carry-size) + 10px) 3px calc(var(--digit-height) + 12px);
       column-gap: clamp(2px, 1vw, 8px);
-      max-width: 424px;
+      max-width: 550px;
       margin-inline: auto;
       position: relative;
       isolation: isolate;
@@ -201,7 +195,7 @@
 
     .operand, .operator {
       position: relative;
-      font-size: clamp(1.85rem, 8vw, 3rem);
+      font-size: clamp(2rem, 7.5vmin, 3.75rem);
       line-height: 1;
     }
 
@@ -234,7 +228,7 @@
       background: #ffffffad;
       color: var(--ink);
       text-align: center;
-      font-size: clamp(1.65rem, 7vw, 2.65rem);
+      font-size: clamp(1.75rem, 7vmin, 3.35rem);
       line-height: normal;
       opacity: 1;
       -webkit-text-fill-color: currentColor;
@@ -246,7 +240,7 @@
       height: var(--carry-size);
       border-radius: 8px;
       color: var(--amber);
-      font-size: 1.2rem;
+      font-size: clamp(1.2rem, 3.4vmin, 1.6rem);
     }
 
     .entry input:disabled { cursor: default; }
@@ -339,14 +333,22 @@
       transform: rotate(45deg);
     }
 
-    .bottom {
+    .toolbar {
+      position: sticky;
+      top: max(8px, env(safe-area-inset-top, 0px));
+      z-index: 5;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 14px;
-      min-height: 47px;
+      min-height: 62px;
+      margin-bottom: 14px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 4px 14px #30487b10;
     }
 
     .status {
@@ -366,7 +368,8 @@
     }
 
     .controls button {
-      min-height: 47px;
+      min-width: clamp(86px, 12vw, 120px);
+      min-height: 50px;
       padding: 8px 16px;
       border: 1px solid transparent;
       border-radius: 11px;
@@ -410,10 +413,15 @@
       .work-area { grid-template-columns: 1fr; gap: 10px; }
     }
 
+    @media (pointer: coarse) {
+      /* Leave scrollable space below the worksheet while entering numbers. */
+      .practice:has(input:focus) { padding-bottom: clamp(220px, 38dvh, 330px); }
+    }
+
     @media (max-width: 380px) {
       .page { width: calc(100% - 20px); }
-      .practice { border-radius: 18px; }
-      .controls button { padding-inline: 12px; }
+      .toolbar { padding-inline: 7px; }
+      .controls button { padding-inline: 10px; }
     }
   </style>
 </head>
@@ -426,6 +434,15 @@
     </header>
 
     <form class="practice" id="practice" novalidate>
+      <div class="toolbar">
+        <p class="status" id="status" role="status" hidden></p>
+        <div class="controls">
+          <button type="button" class="secondary" id="back" hidden>上一步</button>
+          <button type="submit" class="primary" id="advance">下一步</button>
+          <button type="button" class="secondary" id="retry" hidden>重做本题</button>
+          <button type="button" class="primary" id="next" hidden>下一题</button>
+        </div>
+      </div>
       <div class="work-area">
         <div class="paper">
           <div class="board" id="board" role="group" aria-label="加法竖式">
@@ -440,15 +457,6 @@
         </section>
       </div>
       <p class="visually-hidden" id="instruction"></p>
-      <div class="bottom">
-        <p class="status" id="status" role="status" hidden></p>
-        <div class="controls">
-          <button type="button" class="secondary" id="back" hidden>上一步</button>
-          <button type="submit" class="primary" id="advance">下一步</button>
-          <button type="button" class="secondary" id="retry" hidden>重做本题</button>
-          <button type="button" class="primary" id="next" hidden>下一题</button>
-        </div>
-      </div>
     </form>
   </main>
 
