@@ -414,8 +414,8 @@
     }
 
     @media (pointer: coarse) {
-      /* Leave scrollable space below the worksheet while entering numbers. */
-      .practice:has(input:focus) { padding-bottom: clamp(220px, 38dvh, 330px); }
+      /* Keep room below the worksheet even when a navigation button takes focus. */
+      .practice { padding-bottom: clamp(220px, 38dvh, 330px); }
     }
 
     @media (max-width: 380px) {
